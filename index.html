@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview Question Generator</title>
+  <meta name="description" content="Generate technical, HR, and scenario-based interview questions tailored to your job role, skills, and experience level." />
+
+  <!-- Google Fonts: Space Grotesk (display), Inter (body), JetBrains Mono (utility/code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ HEADER / HERO ============ -->
+  <header class="hero">
+    <div class="hero__inner">
+      <p class="hero__eyebrow">Interview Prep Toolkit</p>
+      <h1 class="hero__title">AI Interview Question Generator</h1>
+      <p class="hero__subtitle">
+        Pick a role, list your skills, set your level — get a deck of technical,
+        HR, and scenario-based questions with answer tips, ready to rehearse.
+      </p>
+    </div>
+
+    <!-- Signature element: a typing "interview prompt" terminal -->
+    <div class="hero__terminal" aria-hidden="true">
+      <div class="terminal">
+        <div class="terminal__bar">
+          <span class="terminal__dot terminal__dot--red"></span>
+          <span class="terminal__dot terminal__dot--amber"></span>
+          <span class="terminal__dot terminal__dot--green"></span>
+          <span class="terminal__label">interview.log</span>
+        </div>
+        <div class="terminal__body">
+          <p class="terminal__line">
+            <span class="terminal__prompt">Q&gt;</span>
+            <span id="typingText" class="terminal__typing"></span><span class="terminal__cursor">|</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============ INPUT FORM PANEL ============ -->
+    <section class="panel form-panel" aria-labelledby="formHeading">
+      <h2 id="formHeading" class="panel__title">Build your question deck</h2>
+
+      <form id="generatorForm" novalidate>
+
+        <!-- Job Role -->
+        <div class="field">
+          <label for="jobRole">Job role</label>
+          <select id="jobRole" name="jobRole" required>
+            <option value="" disabled selected>Select a job role</option>
+            <option value="Python Developer">Python Developer</option>
+            <option value="Java Developer">Java Developer</option>
+            <option value="Web Developer">Web Developer</option>
+            <option value="Data Analyst">Data Analyst</option>
+            <option value="AI/ML Engineer">AI/ML Engineer</option>
+            <option value="Software Developer">Software Developer</option>
+          </select>
+        </div>
+
+        <!-- Skills -->
+        <div class="field">
+          <label for="skills">Key skills <span class="field__hint">(comma separated)</span></label>
+          <input
+            type="text"
+            id="skills"
+            name="skills"
+            placeholder="e.g. Django, REST APIs, SQL"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Experience Level -->
+        <div class="field">
+          <span class="field__label-static">Experience level</span>
+          <div class="segmented" id="experienceGroup" role="radiogroup" aria-label="Experience level">
+            <button type="button" class="segmented__btn" data-value="Fresher">Fresher</button>
+            <button type="button" class="segmented__btn" data-value="Beginner">Beginner</button>
+            <button type="button" class="segmented__btn" data-value="Intermediate">Intermediate</button>
+            <button type="button" class="segmented__btn" data-value="Advanced">Advanced</button>
+          </div>
+        </div>
+
+        <!-- Number of Questions -->
+        <div class="field">
+          <span class="field__label-static">Number of questions</span>
+          <div class="segmented" id="countGroup" role="radiogroup" aria-label="Number of questions">
+            <button type="button" class="segmented__btn" data-value="5">5</button>
+            <button type="button" class="segmented__btn" data-value="10">10</button>
+            <button type="button" class="segmented__btn" data-value="15">15</button>
+            <button type="button" class="segmented__btn" data-value="20">20</button>
+          </div>
+        </div>
+
+        <p id="formError" class="form-error" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="submit" id="generateBtn" class="btn btn--primary">
+            <span class="btn__label">Generate questions</span>
+          </button>
+          <button type="button" id="resetBtn" class="btn btn--ghost">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ RESULTS PANEL ============ -->
+    <section class="panel results-panel" aria-labelledby="resultsHeading">
+
+      <div class="results-header">
+        <div>
+          <h2 id="resultsHeading" class="panel__title">Your question deck</h2>
+          <p id="questionCounter" class="results-counter">No questions generated yet</p>
+        </div>
+
+        <div class="results-actions" id="resultsActions" hidden>
+          <button type="button" id="regenerateBtn" class="btn btn--small btn--ghost" title="Generate a fresh set with the same inputs">
+            ↻ Regenerate
+          </button>
+          <button type="button" id="downloadBtn" class="btn btn--small btn--ghost" title="Download all questions as a .txt file">
+            ⬇ Download .txt
+          </button>
+        </div>
+      </div>
+
+      <!-- Category filter tabs -->
+      <div class="tabs" id="categoryTabs" hidden>
+        <button type="button" class="tabs__btn is-active" data-filter="all">All</button>
+        <button type="button" class="tabs__btn" data-filter="technical">Technical</button>
+        <button type="button" class="tabs__btn" data-filter="hr">HR</button>
+        <button type="button" class="tabs__btn" data-filter="scenario">Scenario</button>
+      </div>
+
+      <!-- Loading state -->
+      <div id="loadingState" class="loading" hidden>
+        <div class="loading__spinner" aria-hidden="true"></div>
+        <p class="loading__text">Building your interview deck…</p>
+      </div>
+
+      <!-- Empty state -->
+      <div id="emptyState" class="empty-state">
+        <div class="empty-state__icon" aria-hidden="true">🗂</div>
+        <p>Fill in the form and hit <strong>Generate questions</strong> to see your
+          personalized interview deck appear here.</p>
+      </div>
+
+      <!-- Question cards render here -->
+      <div id="questionList" class="question-list" hidden></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built as a front-end learning project — questions are generated locally from a curated question bank, no external API required.</p>
+  </footer>
+
+  <!-- Toast for copy confirmation -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
