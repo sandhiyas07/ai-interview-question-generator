@@ -74,6 +74,9 @@ The application can generate questions for roles such as:
 
 The application generates relevant technical, HR, and scenario-based interview questions according to the selected details.
 
+<img width="1920" height="1080" alt="Screenshot (10)" src="https://github.com/user-attachments/assets/20641e23-9fca-4588-b10a-28e06c5649f5" />
+
+
 ## 🌟 Future Enhancements
 
 * Integration with a real AI API
